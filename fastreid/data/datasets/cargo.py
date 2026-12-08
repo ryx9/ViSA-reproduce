@@ -9,6 +9,8 @@ from fastreid.data.datasets.bases import ImageDataset
 
 import pdb
 
+_BAD_TRAIN_FILENAMES = frozenset(filter(None, os.environ.get('VISA_CARGO_BAD_TRAIN_IMAGES', '').split(os.pathsep)))
+
 __all__ = ['CARGO', ]
 
 
@@ -36,6 +38,8 @@ class CARGO(ImageDataset):
         for cam_index in range(13):
             img_paths = img_paths + glob.glob(osp.join(dir_path, f'Cam{cam_index + 1}', '*.jpg'))
 
+        if is_train and _BAD_TRAIN_FILENAMES:
+            img_paths = [p for p in img_paths if os.path.basename(p) not in _BAD_TRAIN_FILENAMES]
         data = []
         for img_path in img_paths:
             pid = int(img_path.split('/')[-1].split('_')[2])
@@ -74,6 +78,8 @@ class CARGO_AA(ImageDataset):
         for cam_index in range(13):
             img_paths = img_paths + glob.glob(osp.join(dir_path, f'Cam{cam_index + 1}', '*.jpg'))
 
+        if is_train and _BAD_TRAIN_FILENAMES:
+            img_paths = [p for p in img_paths if os.path.basename(p) not in _BAD_TRAIN_FILENAMES]
         data = []
         for img_path in img_paths:
             pid = int(img_path.split('/')[-1].split('_')[2])
@@ -113,6 +119,8 @@ class CARGO_GG(ImageDataset):
         for cam_index in range(13):
             img_paths = img_paths + glob.glob(osp.join(dir_path, f'Cam{cam_index + 1}', '*.jpg'))
 
+        if is_train and _BAD_TRAIN_FILENAMES:
+            img_paths = [p for p in img_paths if os.path.basename(p) not in _BAD_TRAIN_FILENAMES]
         data = []
         for img_path in img_paths:
             pid = int(img_path.split('/')[-1].split('_')[2])
@@ -153,6 +161,8 @@ class CARGO_AG(ImageDataset):
         for cam_index in range(13):
             img_paths = img_paths + glob.glob(osp.join(dir_path, f'Cam{cam_index + 1}', '*.jpg'))
 
+        if is_train and _BAD_TRAIN_FILENAMES:
+            img_paths = [p for p in img_paths if os.path.basename(p) not in _BAD_TRAIN_FILENAMES]
         data = []
         for img_path in img_paths:
             pid = int(img_path.split('/')[-1].split('_')[2])
@@ -194,6 +204,8 @@ class CARGO_GA(ImageDataset):
         for cam_index in range(13):
             img_paths = img_paths + glob.glob(osp.join(dir_path, f'Cam{cam_index + 1}', '*.jpg'))
 
+        if is_train and _BAD_TRAIN_FILENAMES:
+            img_paths = [p for p in img_paths if os.path.basename(p) not in _BAD_TRAIN_FILENAMES]
         data = []
         for img_path in img_paths:
             pid = int(img_path.split('/')[-1].split('_')[2])

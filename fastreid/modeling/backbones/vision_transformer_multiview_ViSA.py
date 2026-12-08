@@ -24,7 +24,6 @@ from functools import partial
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from kiwisolver import strength
 
 from fastreid.layers import DropPath, trunc_normal_, to_2tuple
 from fastreid.utils.checkpoint import get_missing_parameters_message, get_unexpected_parameters_message
@@ -576,7 +575,7 @@ class GraphConvolution(nn.Module):
         x = feat  # [B, P, N+1, D]
         node_size = adj.size()[-1]
         adj = torch.clip(adj, min=0.0)  # [B, P, N+1, N+1]
-        I = torch.eye(node_size, device='cuda').unsqueeze(dim=0)
+        I = torch.eye(node_size, device=adj.device, dtype=adj.dtype).unsqueeze(dim=0)
         adj = adj + I  # [B, P, N+1, N+1]
         adj = graph_norm(adj)
         pre_sup = torch.matmul(x, self.gcn_weights)
@@ -694,13 +693,13 @@ class Vision_Transformer_ViSA(nn.Module):
         ground_mask = (view_id == 1)
         if sky_mask.any():
             sky_weights, sky_indices, load_balance_loss_sky = self.sky_router(view_features[sky_mask])
-            load_balance_loss_s += load_balance_loss_sky * sky_mask.sum() / B
+            load_balance_loss_s = load_balance_loss_s + load_balance_loss_sky * sky_mask.sum() / B
             sky_output = self._compute_expert_output(view_features[sky_mask], sky_weights, sky_indices, self.sky_experts)
             # sky_concat = torch.cat([share_output[sky_mask], sky_output], dim=1)
             moe_output[sky_mask] = sky_output
         if ground_mask.any():
             ground_weights, ground_indices, load_balance_loss_ground = self.ground_router(view_features[ground_mask])
-            load_balance_loss_s += load_balance_loss_ground * ground_mask.sum() / B
+            load_balance_loss_s = load_balance_loss_s + load_balance_loss_ground * ground_mask.sum() / B
             ground_output = self._compute_expert_output(view_features[ground_mask], ground_weights, ground_indices, self.ground_experts)
             # ground_concat = torch.cat([share_output[ground_mask], ground_output], dim=1)
             moe_output[ground_mask] = ground_output

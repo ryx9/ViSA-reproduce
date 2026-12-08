@@ -38,7 +38,7 @@ from .uavhuman import UAVHuman
 from .cargo import CARGO, CARGO_AA, CARGO_GG, CARGO_AG, CARGO_GA
 from .g2apsreid import G2APS_ReID, G2APS_ReID_A2G, G2APS_ReID_G2A
 from .agreid import AG_ReID, AG_ReID_G2A
-from .agreidv2 import AG_ReID_v2_G2A, AG_ReID_v2
+from .agreidv2 import AG_ReID_v2_G2A, AG_ReID_v2, AG_ReID_v2_A2W, AG_ReID_v2_W2A
 from .lagper import LAGPeR, LAGPeR_A2G, LAGPeR_G2A, LAGPeR_G2AG
 # Vehicle re-id datasets
 from .veri import VeRi

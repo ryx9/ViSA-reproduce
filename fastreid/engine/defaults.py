@@ -223,19 +223,24 @@ class DefaultTrainer(TrainerBase):
         self._trainer = (AMPTrainer if cfg.SOLVER.AMP.ENABLED else SimpleTrainer)(
             model, data_loader, optimizer, param_wrapper
         )
+        if getattr(self._trainer, "param_wrapper", None) is not None:
+            from functools import partial
+            optimizer.zero_grad = partial(optimizer.zero_grad, set_to_none=False)
 
         self.iters_per_epoch = len(data_loader.dataset) // cfg.SOLVER.IMS_PER_BATCH
         self.scheduler = self.build_lr_scheduler(cfg, optimizer, self.iters_per_epoch)
 
         # Assume no other objects need to be checkpointed.
         # We can later make it checkpoint the stateful hooks
+        checkpointables = dict(optimizer=optimizer, **self.scheduler)
+        if getattr(self._trainer, "grad_scaler", None) is not None:
+            checkpointables["grad_scaler"] = self._trainer.grad_scaler
         self.checkpointer = Checkpointer(
             # Assume you want to save checkpoints together with logs/statistics
             model,
             cfg.OUTPUT_DIR,
             save_to_disk=comm.is_main_process(),
-            optimizer=optimizer,
-            **self.scheduler,
+            **checkpointables,
         )
 
         self.start_epoch = 0
@@ -265,6 +270,11 @@ class DefaultTrainer(TrainerBase):
 
         if resume and self.checkpointer.has_checkpoint():
             self.start_epoch = checkpoint.get("epoch", -1) + 1
+            best_metric = checkpoint.get("best_metric")
+            if best_metric is not None:
+                for h in self._hooks:
+                    if hasattr(h, "best_metric"):
+                        h.best_metric = best_metric
             # The checkpoint stores the training iteration that just finished, thus we start
             # at the next iteration (or iter zero if there's no checkpoint).
 

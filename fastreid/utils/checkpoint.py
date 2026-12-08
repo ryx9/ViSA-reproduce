@@ -213,7 +213,10 @@ class Checkpointer(object):
                 the checkpointer dict["model"] must be a dict which maps strings
                 to torch.Tensor or numpy arrays.
         """
-        return torch.load(f, map_location=torch.device("cpu"))
+        try:
+            return torch.load(f, map_location=torch.device("cpu"), weights_only=False)
+        except TypeError:
+            return torch.load(f, map_location=torch.device("cpu"))
 
     def _load_model(self, checkpoint: Any):
         """
@@ -330,20 +333,25 @@ class PeriodicCheckpointer:
         additional_state.update(kwargs)
         if (epoch + 1) % self.period == 0 and epoch < self.max_epoch - 1:
             if additional_state["metric"] > self.best_metric:
+                self.best_metric = additional_state["metric"]
+                additional_state["best_metric"] = self.best_metric
                 self.checkpointer.save(
                     "model_best", **additional_state
                 )
-                self.best_metric = additional_state["metric"]
-            # # Put it behind best model save to make last checkpoint valid
-            # self.checkpointer.save(
-            #     "model_{:04d}".format(epoch), **additional_state
-            # )
+            additional_state["best_metric"] = self.best_metric
+            # Put it behind best model save to make last checkpoint valid
+            self.checkpointer.save(
+                "model_{:04d}".format(epoch), **additional_state
+            )
         if epoch >= self.max_epoch - 1:
             if additional_state["metric"] > self.best_metric:
+                self.best_metric = additional_state["metric"]
+                additional_state["best_metric"] = self.best_metric
                 self.checkpointer.save(
                     "model_best", **additional_state
                 )
-            # self.checkpointer.save("model_final", **additional_state)
+            additional_state["best_metric"] = self.best_metric
+            self.checkpointer.save("model_final", **additional_state)
 
     def save(self, name: str, **kwargs: Any):
         """
