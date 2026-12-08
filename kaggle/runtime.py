@@ -608,6 +608,25 @@ def main(settings):
     preflight_only = bool(settings.get('preflight_only', False))
     bootstrap_tools()
 
+    peer_kernel = settings.get('peer_kernel')
+    if peer_kernel and not preflight_only:
+        try:
+            from kagglehub.clients import build_kaggle_client
+            from kagglesdk.kernels.types.kernels_api_service import ApiGetKernelSessionStatusRequest
+            owner, slug = peer_kernel.split('/', 1)
+            req = ApiGetKernelSessionStatusRequest()
+            req.user_name = owner
+            req.kernel_slug = slug
+            with build_kaggle_client() as client:
+                peer_res = client.kernels.kernels_api_client.get_kernel_session_status(req)
+            peer_status = str(getattr(peer_res, 'status', '')).upper()
+            log_stage(f'Peer kernel {peer_kernel} status: {peer_status}')
+            if 'RUNNING' in peer_status:
+                log_stage(f'Peer kernel {peer_kernel} is already RUNNING; yielding and exiting cleanly.')
+                return
+        except Exception as e:
+            log_stage(f'Peer kernel check skipped ({type(e).__name__}: {str(e)[:200]})')
+
     heartbeat_stop = threading.Event()
     hb_settings = dict(settings)
     if preflight_only:

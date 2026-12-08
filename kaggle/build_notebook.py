@@ -161,6 +161,13 @@ def main():
     parser.add_argument('--eval-period', type=int, default=10)
     parser.add_argument('--session-hours', type=float, default=8.5)
     parser.add_argument('--archive-minutes', type=int, default=25)
+    parser.add_argument('--artifact-dataset', default=None)
+    parser.add_argument('--monitor-dataset', default=None)
+    parser.add_argument('--train-slug', default=None)
+    parser.add_argument('--train-title', default='ViSA Reproduction T4x2')
+    parser.add_argument('--train-out-subdir', default='train')
+    parser.add_argument('--peer-kernel', default=None)
+    parser.add_argument('--attach-artifacts-dataset', action='store_true')
     args = parser.parse_args()
 
     raw, sha, commit = make_source_tarball()
@@ -168,8 +175,8 @@ def main():
     print(f'Source tarball: {len(raw)} bytes, sha256={sha}, commit={commit}')
 
     out_base = REPO_ROOT / 'kaggle' / 'out'
-    artifact_handle = f'{args.user}/visa-reproduction-artifacts'
-    monitor_handle = f'{args.user}/visa-training-heartbeat'
+    artifact_handle = args.artifact_dataset or f'{args.user}/visa-reproduction-artifacts'
+    monitor_handle = args.monitor_dataset or f'{args.user}/visa-training-heartbeat'
 
     preflight_settings = {
         'datasets': ['CARGO', 'AG_ReID_v2', 'LAGPeR'],
@@ -195,10 +202,16 @@ def main():
         'quota_reserve_seconds': 900,
         'preflight_only': False,
     }
+    if args.peer_kernel:
+        train_settings['peer_kernel'] = args.peer_kernel
+
     base_datasets = [
         f'{args.user}/person-reid-cargo-g2a-lagper',
         'thienbao1604/ag-reid-v2',
     ]
+    train_datasets = list(base_datasets)
+    if args.attach_artifacts_dataset:
+        train_datasets.append(artifact_handle)
 
     nb_pre = make_notebook(preflight_settings, b64, sha, commit, 'ViSA Runtime Preflight', preflight=True)
     write_kernel_bundle(
@@ -210,14 +223,15 @@ def main():
         dataset_sources=base_datasets,
     )
 
-    nb_train = make_notebook(train_settings, b64, sha, commit, 'ViSA Reproduction T4x2', preflight=False)
+    train_slug = args.train_slug or f'{args.user}/visa-reproduction-t4x2'
+    nb_train = make_notebook(train_settings, b64, sha, commit, args.train_title, preflight=False)
     write_kernel_bundle(
-        out_base / 'train',
-        f'{args.user}/visa-reproduction-t4x2',
-        'ViSA Reproduction T4x2',
+        out_base / args.train_out_subdir,
+        train_slug,
+        args.train_title,
         nb_train,
         gpu=True,
-        dataset_sources=base_datasets,
+        dataset_sources=train_datasets,
     )
     print(f'Wrote notebooks to {out_base}')
 
