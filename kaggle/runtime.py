@@ -271,6 +271,7 @@ def install_environment(require_dual_gpu=True):
     with (ART / 'environment-freeze.txt').open('w') as f:
         subprocess.run([uv, 'pip', 'freeze', '--python', str(py)], stdout=f, check=True)
     run([py, 'setup.py', 'build_ext', '--inplace'], cwd=REPO / 'fastreid/evaluation/rank_cylib')
+    shutil.rmtree('/tmp/visa-uv-cache', ignore_errors=True)
     log_stage('Environment ready')
     return py
 
@@ -376,33 +377,34 @@ def pretrained():
 
 def snapshot_upload(handle, note):
     import kagglehub
-    stage = WORK / '.visa-upload'
+    stale = WORK / '.visa-upload'
+    if stale.exists():
+        shutil.rmtree(stale, ignore_errors=True)
+    stage = Path('/tmp/visa-upload')
     if stage.exists():
         shutil.rmtree(stage)
-    stage.mkdir()
-    for p in ART.rglob('*'):
+    stage.mkdir(parents=True, exist_ok=True)
+    checkpoint_paths = []
+    for p in sorted(ART.rglob('*')):
         if not p.is_file() or p.name.endswith('.tmp') or p.name.startswith('_'):
             continue
-        dest = stage / p.relative_to(ART)
-        dest.parent.mkdir(parents=True, exist_ok=True)
         if p.suffix == '.pth':
-            try:
-                os.link(p, dest)
-            except FileNotFoundError:
-                pass
+            checkpoint_paths.append(p)
         else:
+            dest = stage / p.relative_to(ART)
+            dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, dest)
-    checkpoints = sorted(stage.rglob('*.pth'))
-    if checkpoints:
+    if checkpoint_paths:
         with tarfile.open(stage / 'checkpoints.tar', 'w') as bundle:
-            for path in checkpoints:
-                bundle.add(path, arcname=str(path.relative_to(stage)))
-        for path in checkpoints:
-            path.unlink()
+            for path in checkpoint_paths:
+                try:
+                    bundle.add(path, arcname=str(path.relative_to(ART)))
+                except FileNotFoundError:
+                    pass
     try:
         kagglehub.dataset_upload(handle, str(stage), version_notes=note)
     finally:
-        shutil.rmtree(stage)
+        shutil.rmtree(stage, ignore_errors=True)
     print(f'VISA_ARCHIVED {handle}: {note}', flush=True)
 
 
@@ -419,51 +421,58 @@ def restore(handle):
             raise
         print('No previous archive: starting a new experiment.', flush=True)
         return
-    previous_settings = source / 'run-settings.json'
-    if previous_settings.exists():
-        old = json.loads(previous_settings.read_text())
-        new = json.loads((ART / 'run-settings.json').read_text())
-        if not old.get('preflight_only'):
-            for key in ['batch_size', 'max_epoch', 'eval_period']:
-                if key in old and old.get(key) != new.get(key):
-                    raise RuntimeError(
-                        f'Resume setting changed: {key} ({old.get(key)} -> {new.get(key)}); '
-                        'choose a new archive dataset for a new experiment.'
-                    )
-    if (source / 'CARGO-data-integrity.json').exists() and not (ART / 'CARGO-data-integrity.json').exists():
-        shutil.copy2(source / 'CARGO-data-integrity.json', ART / 'CARGO-data-integrity.json')
-    if (source / 'checkpoints').is_dir():
-        shutil.copytree(source / 'checkpoints', ART, dirs_exist_ok=True)
-    if (source / 'checkpoints.tar').exists():
-        with tarfile.open(source / 'checkpoints.tar') as bundle:
-            bundle.extractall(ART, filter='data')
-    for name in DATASET_NAMES:
-        candidates = list(source.glob(f'**/{name}/progress.json'))
-        if not candidates:
-            continue
-        src = candidates[0].parent
-        dst = ART / name
-        shutil.copytree(src, dst, dirs_exist_ok=True)
-        info = json.loads((dst / 'progress.json').read_text())
-        epoch_file = dst / f'model_epoch_{info["epoch"]:04d}.pth'
-        last = dst / 'model_last.pth'
-        if epoch_file.exists() and (not last.exists() or not os.path.samefile(epoch_file, last)):
-            last.unlink(missing_ok=True)
-            os.link(epoch_file, last)
-        best_epoch = info.get('best_epoch')
-        if best_epoch is not None:
-            best_epoch_file = dst / f'model_epoch_{best_epoch:04d}.pth'
-            if best_epoch_file.exists():
-                best = dst / 'model_best.pth'
-                if not best.exists() or not os.path.samefile(best_epoch_file, best):
-                    best.unlink(missing_ok=True)
-                    os.link(best_epoch_file, best)
-        if info.get('complete') and last.exists():
-            final = dst / 'model_final.pth'
-            final.unlink(missing_ok=True)
-            os.link(last, final)
-        (dst / 'last_checkpoint').write_text('model_last.pth')
-        print('Restored', name, (dst / 'progress.json').read_text(), flush=True)
+    try:
+        previous_settings = source / 'run-settings.json'
+        if previous_settings.exists():
+            old = json.loads(previous_settings.read_text())
+            new = json.loads((ART / 'run-settings.json').read_text())
+            if not old.get('preflight_only'):
+                for key in ['batch_size', 'max_epoch', 'eval_period']:
+                    if key in old and old.get(key) != new.get(key):
+                        raise RuntimeError(
+                            f'Resume setting changed: {key} ({old.get(key)} -> {new.get(key)}); '
+                            'choose a new archive dataset for a new experiment.'
+                        )
+        if (source / 'CARGO-data-integrity.json').exists() and not (ART / 'CARGO-data-integrity.json').exists():
+            shutil.copy2(source / 'CARGO-data-integrity.json', ART / 'CARGO-data-integrity.json')
+        if (source / 'checkpoints').is_dir():
+            shutil.copytree(source / 'checkpoints', ART, dirs_exist_ok=True)
+        if (source / 'checkpoints.tar').exists():
+            with tarfile.open(source / 'checkpoints.tar') as bundle:
+                bundle.extractall(ART, filter='data')
+        for name in DATASET_NAMES:
+            candidates = list(source.glob(f'**/{name}/progress.json'))
+            if not candidates:
+                continue
+            src = candidates[0].parent
+            dst = ART / name
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+            info = json.loads((dst / 'progress.json').read_text())
+            epoch_file = dst / f'model_epoch_{info["epoch"]:04d}.pth'
+            last = dst / 'model_last.pth'
+            if epoch_file.exists() and (not last.exists() or not os.path.samefile(epoch_file, last)):
+                last.unlink(missing_ok=True)
+                os.link(epoch_file, last)
+            best_epoch = info.get('best_epoch')
+            if best_epoch is not None:
+                best_epoch_file = dst / f'model_epoch_{best_epoch:04d}.pth'
+                if best_epoch_file.exists():
+                    best = dst / 'model_best.pth'
+                    if not best.exists() or not os.path.samefile(best_epoch_file, best):
+                        best.unlink(missing_ok=True)
+                        os.link(best_epoch_file, best)
+            if info.get('complete') and last.exists():
+                final = dst / 'model_final.pth'
+                final.unlink(missing_ok=True)
+                os.link(last, final)
+                for pth in dst.glob('model_epoch_*.pth'):
+                    if pth != epoch_file:
+                        pth.unlink(missing_ok=True)
+            (dst / 'last_checkpoint').write_text('model_last.pth')
+            print('Restored', name, (dst / 'progress.json').read_text(), flush=True)
+    finally:
+        if 'kagglehub' in str(source):
+            shutil.rmtree(source, ignore_errors=True)
 
 
 def make_plots():
@@ -737,6 +746,12 @@ for cfg_file in ["configs/CARGO/visa.yml", "configs/AGReIDv2/visa.yml", "configs
                 if future is not None:
                     future.result()
                     future = None
+                if progress.exists() and json.loads(progress.read_text()).get('complete'):
+                    info = json.loads(progress.read_text())
+                    epoch_file = output / f'model_epoch_{info["epoch"]:04d}.pth'
+                    for pth in output.glob('model_epoch_*.pth'):
+                        if pth != epoch_file:
+                            pth.unlink(missing_ok=True)
                 make_plots()
                 snapshot_upload(handle, f'{name}: checkpoint and metrics')
                 try:

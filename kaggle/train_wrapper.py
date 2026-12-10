@@ -4,6 +4,7 @@ from functools import partial
 import math
 import os
 import random
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -133,9 +134,10 @@ class EpochCheckpoint(hooks.HookBase):
                     time=time.time(),
                 ),
             )
-            # Keep all epoch metrics, latest two epoch files, best, final and last full checkpoints.
-            for old in sorted(out.glob('model_epoch_*.pth'))[:-2]:
-                old.unlink()
+            # Keep all epoch metrics, latest two epoch files (or 1 when low disk), best, final and last full checkpoints.
+            keep = 1 if shutil.disk_usage(out).free < 6 * 1024**3 else 2
+            for old in sorted(out.glob('model_epoch_*.pth'))[:-keep]:
+                old.unlink(missing_ok=True)
             print('VISA_EPOCH ' + json.dumps(record), flush=True)
         comm.synchronize()
         if stop and t.epoch + 1 < t.max_epoch:
