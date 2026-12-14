@@ -1,0 +1,113 @@
+{
+  "dataset": "CARGO",
+  "progress": {
+    "epoch": 120,
+    "max_epoch": 120,
+    "best_metric": 65.06620645523071,
+    "best_epoch": 110,
+    "complete": true,
+    "budget_stop": false,
+    "checkpoint": "model_last.pth",
+    "time": 1796839066.5514905
+  },
+  "last_evaluation": {
+    "epoch": 120,
+    "iteration": 46560,
+    "metrics": {
+      "cls_accuracy": 1.0,
+      "data_time": 0.002486629000486573,
+      "total_loss": 0.37689516488899244,
+      "loss_cls_id": 0.08457113429903984,
+      "loss_cls_local": 0.08362613245844841,
+      "loss_cls_view": 0.00024211558775277808,
+      "loss_triplet_id": 0.12488987296819687,
+      "loss_triplet_local": 0.07478044554591179,
+      "loss_oreg": 0.008290522266179323,
+      "load_balance_loss": 0.0004949417634634301,
+      "lr": 1.6e-06,
+      "time": 1.1535218070002884,
+      "eta_seconds": 0.0,
+      "CARGO/Rank-1": 66.66666865348816,
+      "CARGO/Rank-5": 80.44871687889099,
+      "CARGO/Rank-10": 84.93589758872986,
+      "CARGO/mAP": 62.39935755729675,
+      "CARGO/mINP": 51.3153076171875,
+      "CARGO/metric": 64.53301310539246,
+      "CARGO_AG/Rank-1": 70.21276354789734,
+      "CARGO_AG/Rank-5": 81.91489577293396,
+      "CARGO_AG/Rank-10": 84.04255509376526,
+      "CARGO_AG/mAP": 66.89304113388062,
+      "CARGO_AG/mINP": 57.92009234428406,
+      "CARGO_AG/metric": 68.55289936065674,
+      "CARGO_GA/Rank-1": 72.72727489471436,
+      "CARGO_GA/Rank-5": 84.84848737716675,
+      "CARGO_GA/Rank-10": 90.90909361839294,
+      "CARGO_GA/mAP": 58.28766226768494,
+      "CARGO_GA/mINP": 38.80941867828369,
+      "CARGO_GA/metric": 65.50747156143188,
+      "CARGO_AA/Rank-1": 82.4999988079071,
+      "CARGO_AA/Rank-5": 87.5,
+      "CARGO_AA/Rank-10": 87.5,
+      "CARGO_AA/mAP": 68.04812550544739,
+      "CARGO_AA/mINP": 51.52822732925415,
+      "CARGO_AA/metric": 75.27406215667725,
+      "CARGO_GG/Rank-1": 85.71428656578064,
+      "CARGO_GG/Rank-5": 91.07142686843872,
+      "CARGO_GG/Rank-10": 93.75,
+      "CARGO_GG/mAP": 81.43081665039062,
+      "CARGO_GG/mINP": 74.45878982543945,
+      "CARGO_GG/metric": 83.57255458831787,
+      "epoch_mean/total_loss": 0.360515869120643,
+      "epoch_mean/loss_cls_id": 0.11084455423076282,
+      "epoch_mean/loss_cls_local": 0.11319661679552849,
+      "epoch_mean/loss_cls_view": 0.0006583649210932487,
+      "epoch_mean/loss_triplet_id": 0.07098408647604075,
+      "epoch_mean/loss_triplet_local": 0.05592730807556924,
+      "epoch_mean/loss_oreg": 0.008396179581507464,
+      "epoch_mean/load_balance_loss": 0.0005087590401409525
+    },
+    "evaluation": {
+      "CARGO": {
+        "Rank-1": 66.66666865348816,
+        "Rank-5": 80.44871687889099,
+        "Rank-10": 84.93589758872986,
+        "mAP": 62.39935755729675,
+        "mINP": 51.3153076171875,
+        "metric": 64.53301310539246
+      },
+      "CARGO_AG": {
+        "Rank-1": 70.21276354789734,
+        "Rank-5": 81.91489577293396,
+        "Rank-10": 84.04255509376526,
+        "mAP": 66.89304113388062,
+        "mINP": 57.92009234428406,
+        "metric": 68.55289936065674
+      },
+      "CARGO_GA": {
+        "Rank-1": 72.72727489471436,
+        "Rank-5": 84.84848737716675,
+        "Rank-10": 90.90909361839294,
+        "mAP": 58.28766226768494,
+        "mINP": 38.80941867828369,
+        "metric": 65.50747156143188
+      },
+      "CARGO_AA": {
+        "Rank-1": 82.4999988079071,
+        "Rank-5": 87.5,
+        "Rank-10": 87.5,
+        "mAP": 68.04812550544739,
+        "mINP": 51.52822732925415,
+        "metric": 75.27406215667725
+      },
+      "CARGO_GG": {
+        "Rank-1": 85.71428656578064,
+        "Rank-5": 91.07142686843872,
+        "Rank-10": 93.75,
+        "mAP": 81.43081665039062,
+        "mINP": 74.45878982543945,
+        "metric": 83.57255458831787
+      }
+    },
+    "time": 1796839066.5509508
+  }
+}

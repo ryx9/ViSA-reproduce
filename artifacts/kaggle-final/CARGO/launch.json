@@ -1,0 +1,29 @@
+{
+  "command": [
+    "/tmp/visa-env/bin/python",
+    "kaggle/train_wrapper.py",
+    "--config-file",
+    "configs/CARGO/visa.yml",
+    "--num-gpus",
+    "2",
+    "--resume",
+    "MODEL.BACKBONE.PRETRAIN_PATH",
+    "/tmp/jx_vit_base_p16_224-80ecf9dd.pth",
+    "OUTPUT_DIR",
+    "/kaggle/working/visa-artifacts/CARGO",
+    "SOLVER.MAX_EPOCH",
+    "120",
+    "DATALOADER.NUM_WORKERS",
+    "2",
+    "TEST.IMS_PER_BATCH",
+    "128",
+    "TEST.EVAL_PERIOD",
+    "10",
+    "SOLVER.IMS_PER_BATCH",
+    "128",
+    "DATASETS.TESTS",
+    "(\"CARGO\", \"CARGO_AG\", \"CARGO_GA\", \"CARGO_AA\", \"CARGO_GG\")"
+  ],
+  "seed": 0,
+  "distributed_note": "DDP 2xT4 (total batch 128 = 64/GPU, matching config SOLVER.IMS_PER_BATCH=128)."
+}

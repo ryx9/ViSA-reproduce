@@ -1,0 +1,21 @@
+# Python caches and build outputs
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+build/
+dist/
+*.egg-info/
+
+# Jupyter / generated Kaggle bundles
+.ipynb_checkpoints/
+kaggle/out/
+
+# Checkpoints, archives, and raw training logs
+*.pth
+*.tar
+*.tar.gz
+logs/
+
+# OS / IDE
+.DS_Store

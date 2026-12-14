@@ -1,0 +1,99 @@
+{
+  "dataset": "AG_ReID_v2",
+  "progress": {
+    "epoch": 120,
+    "max_epoch": 120,
+    "best_metric": 85.96973419189453,
+    "best_epoch": 120,
+    "complete": true,
+    "budget_stop": false,
+    "checkpoint": "model_last.pth",
+    "time": 1797116849.275484
+  },
+  "last_evaluation": {
+    "epoch": 120,
+    "iteration": 48240,
+    "metrics": {
+      "cls_accuracy": 1.0,
+      "data_time": 0.002534962000027008,
+      "total_loss": 0.10445410986721981,
+      "loss_cls_id": 0.04022628255188465,
+      "loss_cls_local": 0.026675843633711338,
+      "loss_cls_view": 0.000270921183982864,
+      "loss_triplet_id": 0.020731612108647823,
+      "loss_triplet_local": 0.00912458449602127,
+      "loss_oreg": 0.0070723232347518206,
+      "load_balance_loss": 0.00035254265822004527,
+      "lr": 1.6e-06,
+      "time": 1.2155979549997937,
+      "eta_seconds": 0.0,
+      "AG_ReID_v2/Rank-1": 88.87945413589478,
+      "AG_ReID_v2/Rank-5": 93.71816515922546,
+      "AG_ReID_v2/Rank-10": 95.20373344421387,
+      "AG_ReID_v2/mAP": 83.06002020835876,
+      "AG_ReID_v2/mINP": 62.260425090789795,
+      "AG_ReID_v2/metric": 85.96973419189453,
+      "AG_ReID_v2_G2A/Rank-1": 88.34897875785828,
+      "AG_ReID_v2_G2A/Rank-5": 92.87686347961426,
+      "AG_ReID_v2_G2A/Rank-10": 94.58862543106079,
+      "AG_ReID_v2_G2A/mAP": 81.51374459266663,
+      "AG_ReID_v2_G2A/mINP": 52.60489583015442,
+      "AG_ReID_v2_G2A/metric": 84.93136167526245,
+      "AG_ReID_v2_A2W/Rank-1": 91.17247462272644,
+      "AG_ReID_v2_A2W/Rank-5": 95.15618085861206,
+      "AG_ReID_v2_A2W/Rank-10": 96.69533967971802,
+      "AG_ReID_v2_A2W/mAP": 85.13637185096741,
+      "AG_ReID_v2_A2W/mINP": 59.071749448776245,
+      "AG_ReID_v2_A2W/metric": 88.15442323684692,
+      "AG_ReID_v2_W2A/Rank-1": 87.69230842590332,
+      "AG_ReID_v2_W2A/Rank-5": 92.86324977874756,
+      "AG_ReID_v2_W2A/Rank-10": 94.57265138626099,
+      "AG_ReID_v2_W2A/mAP": 81.70927166938782,
+      "AG_ReID_v2_W2A/mINP": 53.657716512680054,
+      "AG_ReID_v2_W2A/metric": 84.70078706741333,
+      "epoch_mean/total_loss": 0.13512375330515283,
+      "epoch_mean/loss_cls_id": 0.042120627858224256,
+      "epoch_mean/loss_cls_local": 0.03416828490650068,
+      "epoch_mean/loss_cls_view": 0.0008411135378575898,
+      "epoch_mean/loss_triplet_id": 0.03382210611957658,
+      "epoch_mean/loss_triplet_local": 0.017135291402743648,
+      "epoch_mean/loss_oreg": 0.006689882262688668,
+      "epoch_mean/load_balance_loss": 0.0003464472175614019
+    },
+    "evaluation": {
+      "AG_ReID_v2": {
+        "Rank-1": 88.87945413589478,
+        "Rank-5": 93.71816515922546,
+        "Rank-10": 95.20373344421387,
+        "mAP": 83.06002020835876,
+        "mINP": 62.260425090789795,
+        "metric": 85.96973419189453
+      },
+      "AG_ReID_v2_G2A": {
+        "Rank-1": 88.34897875785828,
+        "Rank-5": 92.87686347961426,
+        "Rank-10": 94.58862543106079,
+        "mAP": 81.51374459266663,
+        "mINP": 52.60489583015442,
+        "metric": 84.93136167526245
+      },
+      "AG_ReID_v2_A2W": {
+        "Rank-1": 91.17247462272644,
+        "Rank-5": 95.15618085861206,
+        "Rank-10": 96.69533967971802,
+        "mAP": 85.13637185096741,
+        "mINP": 59.071749448776245,
+        "metric": 88.15442323684692
+      },
+      "AG_ReID_v2_W2A": {
+        "Rank-1": 87.69230842590332,
+        "Rank-5": 92.86324977874756,
+        "Rank-10": 94.57265138626099,
+        "mAP": 81.70927166938782,
+        "mINP": 53.657716512680054,
+        "metric": 84.70078706741333
+      }
+    },
+    "time": 1797116849.2752519
+  }
+}

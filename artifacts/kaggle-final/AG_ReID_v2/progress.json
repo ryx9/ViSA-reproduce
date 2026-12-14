@@ -1,0 +1,10 @@
+{
+  "epoch": 120,
+  "max_epoch": 120,
+  "best_metric": 85.96973419189453,
+  "best_epoch": 120,
+  "complete": true,
+  "budget_stop": false,
+  "checkpoint": "model_last.pth",
+  "time": 1797116849.275484
+}
