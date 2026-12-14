@@ -17,6 +17,10 @@ All three aerial-ground person re-identification benchmarks defined in the ViSA 
 | **AG-ReID.v2** | `AG_ReID_v2` (A→C) | **120** | 88.88% | 83.06% | **88.88%** | **83.06%** | **85.97** (Ep 120) |
 | **LAGPeR** | `LAGPeR_A2G` (A→G+) | **30** | 41.40% | 29.80% | 40.54% | 29.63% | **35.60** (Ep 30) / 35.09 (Ep 120) |
 
+![ViSA Benchmark Overview](assets/benchmark_overview.png)
+
+![Rank-1 and mAP Evaluation Curves](assets/eval_curves.png)
+
 > **Note on `metric`:** FastReID computes `metric = (Rank-1 + mAP) / 2` on the first configured test dataset (`CARGO`, `AG_ReID_v2`, or `LAGPeR_A2G`) to select `model_best.pth`. Individual sub-protocols (such as `CARGO_AA` / `CARGO_GG`, `AG_ReID_v2_A2W`, and `LAGPeR_G2A`) peak at slightly different epochs and are reported separately in Section 5.
 
 ---
@@ -217,6 +221,10 @@ Training ran sequentially across 10 Kaggle 2×T4 sessions spanning two weekly Ka
 | **LAGPeR** | 1 | `1 → 40` | `5h 48m 54s` | `1.4039 s/it` | `VISA_BUDGET_STOP` (weekly GPU quota guard) |
 | **LAGPeR** | 2 | `41 → 96` | `8h 17m 11s` | `1.4583 s/it` | `VISA_BUDGET_STOP` (checkpoint archived) |
 | **LAGPeR** | 3 | `97 → 120` | `3h 45m 28s` | `1.4817 s/it` | Completed (`Ep 120`) |
+
+![Multi-Session Kaggle Execution Timeline](assets/session_timeline.png)
+
+![Loss Curves Across Multi-Session Resumes](assets/loss_curves.png)
 
 ---
 

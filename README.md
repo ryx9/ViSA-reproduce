@@ -5,11 +5,13 @@ Official codebase with PyTorch 2.x/AMP compatibility fixes and resumable multi-s
 > **View-Aware Semantic Alignment for Aerial-Ground Person Re-Identification** *(CVPR 2026)*  
 > Quan Zhang, Zeqiang Cai, Peiming Zhao, Jingze Wu, Cailun Wu, Hongbo Chen, Jianhuang Lai
 
-Full experimental logs, per-protocol breakdowns, engineering fixes, session timings, and training curves are documented in **[`REPORT.md`](REPORT.md)**.
+Full experimental logs, per-protocol breakdowns, engineering fixes, session timings, and analysis are documented in **[`REPORT.md`](REPORT.md)**.
 
 ---
 
 ## Reproduced Results Summary (120 Epochs, 2× Tesla T4 DDP)
+
+![ViSA Benchmark Overview](assets/benchmark_overview.png)
 
 | Benchmark | Protocol | Best Epoch | Best Rank-1 | Best mAP | Ep 120 Rank-1 | Ep 120 mAP |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -27,6 +29,33 @@ Full experimental logs, per-protocol breakdowns, engineering fixes, session timi
 | | `LAGPeR_G2AG` (Ground → Aerial+Ground) | 30 | **22.09%** | **18.58%** | 21.21% | 17.55% |
 
 > See [`REPORT.md`](REPORT.md) for peak scores across all evaluation checkpoints (e.g., `LAGPeR_G2A` peaks at Epoch 90 with `34.87%` Rank-1 / `32.96%` mAP, and `CARGO_GA` peaks at Epoch 80 with `74.24%` Rank-1).
+
+---
+
+## Training & Evaluation Curves
+
+### Rank-1 & mAP Progression (Epochs 10–120)
+
+![Evaluation Curves Across Benchmarks](assets/eval_curves.png)
+
+### Loss Convergence & Seamless Multi-Session Resumption
+
+![Loss Curves Across Multi-Session Resumes](assets/loss_curves.png)
+
+### Kaggle 2×T4 Multi-Session Execution Timeline
+
+![Multi-Session Kaggle Execution Timeline](assets/session_timeline.png)
+
+<details>
+<summary>Raw Kaggle Runtime Per-Dataset Training Plots (CARGO, AG-ReID.v2, LAGPeR)</summary>
+
+| Benchmark | Raw Kaggle Training Plot |
+| :--- | :--- |
+| **CARGO** | ![CARGO Raw Training Curve](artifacts/kaggle-final/CARGO/training.png) |
+| **AG-ReID.v2** | ![AG-ReID.v2 Raw Training Curve](artifacts/kaggle-final/AG_ReID_v2/training.png) |
+| **LAGPeR** | ![LAGPeR Raw Training Curve](artifacts/kaggle-final/LAGPeR/training.png) |
+
+</details>
 
 ---
 
@@ -113,13 +142,14 @@ python3 kaggle/build_notebook.py \
 ## Repository Structure
 
 ```text
+├── assets/                   # Publication summary figures, eval/loss curves, and timeline plots
+├── artifacts/kaggle-final/   # Final 120-epoch metrics, configs, logs, and raw training plots
 ├── configs/                  # Dataset & model YAML configs (CARGO, AGReIDv2, LAGPeR)
 ├── fastreid/                 # ViSA backbone, losses, datasets, engine, and evaluation
 ├── kaggle/                   # Resumable Kaggle 2xT4 DDP runner, packager, and unit check
 ├── tools/                    # FastReID training entrypoint (train_net.py)
-├── artifacts/kaggle-final/   # Final 120-epoch metrics, configs, logs, and training plots
 ├── REPORT.md                 # Full technical report & benchmark analysis
-└── README.md                 # Project overview and usage
+└── README.md                 # Project overview, plots, and usage
 ```
 
 > **Note:** Multi-gigabyte `.pth` checkpoint binaries are excluded from git and hosted on Kaggle (`rizwanabdullah05/visa-kaggle-artifacts`).
